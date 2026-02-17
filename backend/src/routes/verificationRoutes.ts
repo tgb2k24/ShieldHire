@@ -96,6 +96,9 @@ router.patch('/:id/approve', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const { adminId } = req.body; // Admin user ID
+        let warningMessage = '';
+
+        // Validate adminId if provided
 
         // Validate adminId if provided
         const verifiedBy = (adminId && /^[0-9a-fA-F]{24}$/.test(adminId)) ? adminId : null;
@@ -119,48 +122,55 @@ router.patch('/:id/approve', async (req: Request, res: Response) => {
             }
         });
 
-        // 1. Update User Role
-        await prisma.user.update({
-            where: { id: bouncer.userId },
-            data: {
-                role: bouncer.isGunman ? 'GUNMAN' : 'BOUNCER'
+        try {
+            // 1. Update User Role
+            await prisma.user.update({
+                where: { id: bouncer.userId },
+                data: {
+                    role: bouncer.registrationType === 'Agency' ? 'BOUNCER' : (bouncer.isGunman ? 'GUNMAN' : 'BOUNCER')
+                }
+            });
+
+            // 2. Ensure TrainerProfile exists for booking flow
+            const existingTrainer = await prisma.trainerProfile.findUnique({
+                where: { userId: bouncer.userId }
+            });
+
+            if (!existingTrainer) {
+                await prisma.trainerProfile.create({
+                    data: {
+                        userId: bouncer.userId,
+                        specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer',
+                        pricePerSession: bouncer.isGunman ? 3500 : 2000,
+                        experience: bouncer.age && bouncer.age > 20 ? bouncer.age - 20 : 5,
+                        rating: 5.0,
+                        isAvailable: true,
+                        bio: bouncer.isGunman
+                            ? 'Verified Licensed Gunman available for high-security assignments.'
+                            : 'Verified Professional Bouncer available for event security and crowd control.'
+                    }
+                });
+            } else {
+                // Ensure they are marked available if they were previously unavailable
+                await prisma.trainerProfile.update({
+                    where: { userId: bouncer.userId },
+                    data: {
+                        isAvailable: true,
+                        // safe update of specialization if needed
+                        specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer'
+                    }
+                });
             }
-        });
-
-        // 2. Ensure TrainerProfile exists for booking flow
-        const existingTrainer = await prisma.trainerProfile.findUnique({
-            where: { userId: bouncer.userId }
-        });
-
-        if (!existingTrainer) {
-            await prisma.trainerProfile.create({
-                data: {
-                    userId: bouncer.userId,
-                    specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer',
-                    pricePerSession: bouncer.isGunman ? 3500 : 2000,
-                    experience: bouncer.age && bouncer.age > 20 ? bouncer.age - 20 : 5,
-                    rating: 5.0,
-                    isAvailable: true,
-                    bio: bouncer.isGunman
-                        ? 'Verified Licensed Gunman available for high-security assignments.'
-                        : 'Verified Professional Bouncer available for event security and crowd control.'
-                }
-            });
-        } else {
-            // Ensure they are marked available if they were previously unavailable
-            await prisma.trainerProfile.update({
-                where: { userId: bouncer.userId },
-                data: {
-                    isAvailable: true,
-                    // safe update of specialization if needed
-                    specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer'
-                }
-            });
+        } catch (syncError) {
+            console.error('Error syncing bouncer to trainer profile:', syncError);
+            warningMessage = 'Failed to fully sync bouncer details (user role/trainer profile). Manual review may be required.';
+            // Continue execution - do not fail the approval just because sync failed
         }
 
         res.json({
             message: 'Bouncer approved successfully',
-            bouncer
+            bouncer,
+            warning: warningMessage
         });
     } catch (error) {
         console.error('Error approving bouncer:', error);
