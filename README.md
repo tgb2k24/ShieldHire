@@ -1,4 +1,4 @@
-# Home Gym Trainer
+# ShieldHire
 
 ## Getting Started
 
