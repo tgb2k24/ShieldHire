@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "475575826072",
+    "project_id": "sheildhire",
+    "storage_bucket": "sheildhire.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:475575826072:android:e6fcdf426155cfd1a342ed",
+        "android_client_info": {
+          "package_name": "com.homegymtrainerrn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "475575826072-edont6hl48dr4reur954roorhd80ol90.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.homegymtrainerrn",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "475575826072-i35vkfdmf44jf5c0eb9je6kak76tklsg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.homegymtrainerrn",
+            "certificate_hash": "5e8f1609ebf7535d8c1542724f7198934d434610"
+          }
+        },
+        {
+          "client_id": "475575826072-boqj4svjnan55e3ba887qd0nsmj3ivtu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAkIvJKRX5Egk-nK4f9myUWD07fr5uoFY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "475575826072-boqj4svjnan55e3ba887qd0nsmj3ivtu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
