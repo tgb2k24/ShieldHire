@@ -93,6 +93,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 // PATCH - Approve a bouncer
 router.patch('/:id/approve', async (req: Request, res: Response) => {
+    console.log(`[VERIFICATION] Approve request received for ID: ${req.params.id}`);
     try {
         const { id } = req.params;
         const { adminId } = req.body; // Admin user ID

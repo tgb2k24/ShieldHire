@@ -20,12 +20,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 
-type TrainerDetailScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'TrainerDetail'>;
-type TrainerDetailScreenRouteProp = RouteProp<HomeStackParamList, 'TrainerDetail'>;
+type BouncerDetailScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'BouncerDetail'>;
+type BouncerDetailScreenRouteProp = RouteProp<HomeStackParamList, 'BouncerDetail'>;
 
 type Props = {
-    navigation: TrainerDetailScreenNavigationProp;
-    route: TrainerDetailScreenRouteProp;
+    navigation: BouncerDetailScreenNavigationProp;
+    route: BouncerDetailScreenRouteProp;
 };
 
 // Extended mock type for the UI
@@ -47,8 +47,8 @@ const MOCK_EXTENDED_DATA: Record<string, Partial<TrainerDetails>> = {
     }
 };
 
-export default function TrainerDetailScreen({ navigation, route }: Props) {
-    const { trainerId } = route.params;
+export default function BouncerDetailScreen({ navigation, route }: Props) {
+    const { bouncerId } = route.params;
     const [trainer, setTrainer] = useState<TrainerDetails | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -70,12 +70,29 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
                 // Try to get real data first
                 let trainerData: any = null;
                 try {
-                    const response = await api.get<Trainer>(`/trainers/${trainerId}`);
-                    trainerData = response.data;
-                } catch (e) {
-                    // Fallback Mock Logic matching HomeScreen's mock IDs
+                    const response = await api.get<any>(`/api/bouncers/${bouncerId}`);
+                    const bouncer: any = response.data;
+
+                    // Map Bouncer to Trainer/Security UI structure
                     trainerData = {
-                        id: trainerId,
+                        id: bouncer.id,
+                        user: { name: bouncer.user?.name || bouncer.name || 'Security Professional', email: bouncer.user?.email || 'contact@shieldhire.com' },
+                        specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer',
+                        pricePerSession: bouncer.isGunman ? 3500 : 2000,
+                        rating: bouncer.rating || 4.8,
+                        experience: bouncer.experience || 5, // Use actual experience
+                        isAvailable: bouncer.isAvailable,
+                        profilePhoto: bouncer.profilePhoto || bouncer.user?.profilePhoto, // Add profile photo
+                        bio: `Professional ${bouncer.isGunman ? 'Armed Security Officer' : 'Bouncer'} with verification status: ${bouncer.verificationStatus}. Dedicated to ensuring safety and order.`,
+                        certifications: bouncer.hasGunLicense ? ['Firearms License', 'Crowd Control', 'First Aid'] : ['Crowd Control', 'First Aid', 'Conflict Resolution']
+                    };
+                    console.log('Fetched Bouncer Data:', JSON.stringify(trainerData, null, 2));
+                    console.log('Profile Photo URL:', trainerData.profilePhoto);
+                } catch (e) {
+                    console.log('Error fetching bouncer details', e);
+                    // Fallback Mock Logic
+                    trainerData = {
+                        id: bouncerId,
                         user: { name: 'Guard Name', email: 'guard@security.com' },
                         specialization: 'Security Professional',
                         pricePerSession: 2000,
@@ -84,18 +101,6 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
                         isAvailable: true,
                         bio: 'Highly trained security professional with years of experience in crowd control, VIP protection, and threat assessment. Dedicated to ensuring safety and order.'
                     };
-
-                    const names: { [key: string]: string } = {
-                        '1': 'John "The Rock" D.', '2': 'Sarah "Viper" K.', '3': 'Mike Tyson Jr.',
-                        '4': 'Agent Smith', '5': 'Bob "Shield" W.', '6': 'Jane Doe'
-                    };
-                    if (names[trainerId]) trainerData.user.name = names[trainerId];
-
-                    const specs: { [key: string]: string } = {
-                        '1': 'Bouncer', '2': 'Gunman', '3': 'Bouncer',
-                        '4': 'VIP Protection', '5': 'Event Security', '6': 'Gunman'
-                    };
-                    if (specs[trainerId]) trainerData.specialization = specs[trainerId];
                 }
 
                 // Merge with UI-specific mock data
@@ -104,6 +109,8 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
                 setTrainer({
                     ...trainerData,
                     ...extended,
+                    // If certifications were mapped above, use them, otherwise fallback to extended
+                    certifications: trainerData.certifications || extended.certifications,
                     bio: trainerData.bio || 'Highly trained security professional with years of experience in crowd control, VIP protection, and threat assessment.',
                 });
 
@@ -115,7 +122,7 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
             }
         };
         fetchTrainer();
-    }, [trainerId]);
+    }, [bouncerId]);
 
     if (loading) {
         return (
@@ -135,7 +142,7 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
                 {/* Profile Header Image Background */}
                 <View style={styles.headerImageContainer}>
                     <Image
-                        source={{ uri: `https://i.pravatar.cc/300?u=${trainer.id}` }}
+                        source={{ uri: trainer.profilePhoto || `https://i.pravatar.cc/300?u=${trainer.id}` }}
                         style={styles.headerImage}
                         blurRadius={4}
                     />
@@ -144,7 +151,7 @@ export default function TrainerDetailScreen({ navigation, route }: Props) {
                     <View style={styles.profileInfoCentered}>
                         <View style={styles.avatarContainer}>
                             <Image
-                                source={{ uri: `https://i.pravatar.cc/300?u=${trainer.id}` }}
+                                source={{ uri: trainer.profilePhoto || `https://i.pravatar.cc/300?u=${trainer.id}` }}
                                 style={styles.avatar}
                             />
                             <View style={styles.onlineBadge} />

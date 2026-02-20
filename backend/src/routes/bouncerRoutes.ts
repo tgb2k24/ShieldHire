@@ -16,6 +16,7 @@ router.get('/', async (req, res) => {
                     select: {
                         email: true,
                         name: true,
+                        profilePhoto: true,
                     },
                 },
             },
@@ -43,6 +44,7 @@ router.get('/:id', async (req, res) => {
                     select: {
                         email: true,
                         name: true,
+                        profilePhoto: true,
                     },
                 },
             },

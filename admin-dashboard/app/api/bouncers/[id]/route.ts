@@ -4,11 +4,11 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:500
 
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
         const body = await request.json();
-        const { id } = params;
+        const { id } = await params;
 
         // Update bouncer via backend API
         const response = await fetch(`${BACKEND_API_URL}/bouncers/${id}`, {
@@ -36,10 +36,10 @@ export async function PATCH(
 
 export async function GET(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = params;
+        const { id } = await params;
 
         const response = await fetch(`${BACKEND_API_URL}/bouncers/${id}`, {
             method: 'GET',

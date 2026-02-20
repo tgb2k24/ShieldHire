@@ -11,10 +11,12 @@ import SignupScreen from './src/screens/SignupScreen';
 import BouncerRegistrationScreen from './src/screens/Bouncer/BouncerRegistrationScreen';
 import VerificationPendingScreen from './src/screens/Bouncer/VerificationPendingScreen';
 import BouncerHomeScreen from './src/screens/Bouncer/BouncerHomeScreen';
+import BouncerProfileScreen from './src/screens/Bouncer/BouncerProfileScreen';
+import BouncerSurveyScreen from './src/screens/Bouncer/BouncerSurveyScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import BookingsScreen from './src/screens/BookingsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
-import TrainerDetailScreen from './src/screens/TrainerDetailScreen';
+import BouncerDetailScreen from './src/screens/BouncerDetailScreen';
 import BookingFlowScreen from './src/screens/BookingFlowScreen';
 
 import { RootStackParamList, AuthStackParamList, MainTabParamList, HomeStackParamList, BouncerTabParamList } from './src/types';
@@ -49,7 +51,7 @@ const AuthNavigator = () => (
 const HomeNavigator = () => (
     <HomeStack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: '#0F0F0F' } }}>
         <HomeStack.Screen name="TrainerList" component={HomeScreen} />
-        <HomeStack.Screen name="TrainerDetail" component={TrainerDetailScreen} />
+        <HomeStack.Screen name="BouncerDetail" component={BouncerDetailScreen} />
         <HomeStack.Screen name="BookingFlow" component={BookingFlowScreen} />
     </HomeStack.Navigator>
 );
@@ -119,7 +121,7 @@ const BouncerNavigator = () => (
         })}
     >
         <BouncerTab.Screen name="BouncerHome" component={BouncerHomeScreen} options={{ title: 'Home' }} />
-        <BouncerTab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+        <BouncerTab.Screen name="Profile" component={BouncerProfileScreen} options={{ title: 'Profile' }} />
     </BouncerTab.Navigator>
 );
 
@@ -135,7 +137,10 @@ const AppContent = () => {
             <StatusBar barStyle="light-content" backgroundColor="#0F0F0F" />
             <Stack.Navigator screenOptions={{ headerShown: false }}>
                 {token ? (
-                    <Stack.Screen name="Main" component={(user?.role === 'BOUNCER' || user?.role === 'GUNMAN') ? BouncerNavigator : MainNavigator} />
+                    <>
+                        <Stack.Screen name="Main" component={(user?.role === 'BOUNCER' || user?.role === 'GUNMAN') ? BouncerNavigator : MainNavigator} />
+                        <Stack.Screen name="BouncerSurvey" component={BouncerSurveyScreen} options={{ headerShown: false }} />
+                    </>
                 ) : (
                     <Stack.Screen name="Auth" component={AuthNavigator} />
                 )}

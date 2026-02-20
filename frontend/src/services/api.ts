@@ -1,6 +1,6 @@
 // Replaces axios with fetch
-// Use your computer's local network IP address here
-const BASE_URL = 'http://10.59.243.154:5000';
+// Use your computer's local network IP address here (Physical Device)
+export const BASE_URL = 'http://10.59.243.154:5000';
 
 let authToken: string | null = null;
 
@@ -72,6 +72,14 @@ const api = {
     put: async <T = any>(url: string, body: any, config: any = {}) => {
         const response = await fetchWithTimeout(`${BASE_URL}${url}`, {
             method: 'PUT',
+            headers: getHeaders(config.headers),
+            body: JSON.stringify(body),
+        });
+        return handleResponse(response) as Promise<{ data: T }>;
+    },
+    patch: async <T = any>(url: string, body: any, config: any = {}) => {
+        const response = await fetchWithTimeout(`${BASE_URL}${url}`, {
+            method: 'PATCH',
             headers: getHeaders(config.headers),
             body: JSON.stringify(body),
         });

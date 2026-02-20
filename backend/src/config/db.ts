@@ -1,15 +1,20 @@
 import { PrismaClient } from '@prisma/client';
 
 // Optimize Prisma Client for better performance
-const prisma = new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
-    // Connection pool optimization
-    datasources: {
-        db: {
-            url: process.env.DATABASE_URL || 'file:./dev.db',
+const globalForPrisma = global as unknown as { prisma: PrismaClient };
+
+const prisma =
+    globalForPrisma.prisma ||
+    new PrismaClient({
+        log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+        datasources: {
+            db: {
+                url: process.env.DATABASE_URL
+            },
         },
-    },
-});
+    });
+
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 // Enable connection pooling and set timeouts
 const connectDB = async () => {

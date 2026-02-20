@@ -5,6 +5,7 @@ export type User = {
     contactNo?: string;
     profilePhoto?: string;
     role: 'USER' | 'TRAINER' | 'ADMIN' | 'BOUNCER' | 'GUNMAN';
+    bouncerProfile?: Bouncer; // Added bouncer profile
 };
 
 export type Bouncer = {
@@ -23,6 +24,11 @@ export type Bouncer = {
     agencyReferralCode?: string;
     rating: number;
     isAvailable: boolean;
+    verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+    bio?: string;
+    skills?: string[];
+    experience?: number;
+    gallery?: string[];
 };
 
 export type Trainer = {
@@ -39,6 +45,7 @@ export type Trainer = {
     pricePerSession: number;
     rating: number;
     isAvailable: boolean;
+    profilePhoto?: string;
 };
 
 export type AuthStackParamList = {
@@ -51,6 +58,7 @@ export type AuthStackParamList = {
 export type RootStackParamList = {
     Auth: undefined;
     Main: undefined;
+    BouncerSurvey: undefined;
 };
 
 export type MainTabParamList = {
@@ -61,7 +69,7 @@ export type MainTabParamList = {
 
 export type HomeStackParamList = {
     TrainerList: undefined;
-    TrainerDetail: { trainerId: string };
+    BouncerDetail: { bouncerId: string };
     BookingFlow: { trainerId: string; price: number };
 };
 

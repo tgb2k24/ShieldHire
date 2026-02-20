@@ -22,6 +22,7 @@ model User {
   bouncerProfile Bouncer?
   bookings       Booking[]       @relation("UserBookings")
   reviews        Review[]
+  emergencyAlerts EmergencyAlert[]
 }
 
 model TrainerProfile {
@@ -62,6 +63,12 @@ model Bouncer {
   rating            Float    @default(0.0)
   isAvailable       Boolean  @default(true)
   
+  // Profile details
+  bio               String?
+  skills            String[]
+  experience        Int      @default(0)
+  gallery           String[]
+  
   // Verification fields
   verificationStatus String   @default("PENDING") // PENDING, APPROVED, REJECTED
   verifiedBy        String?  @db.ObjectId // Admin user ID who verified
@@ -83,6 +90,7 @@ model Booking {
   trainer   TrainerProfile @relation("TrainerBookings", fields: [trainerId], references: [id])
   date      DateTime
   status    String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED, COMPLETED
+  location  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -102,4 +110,16 @@ model Review {
   userId    String   @db.ObjectId
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
+}
+
+model EmergencyAlert {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  latitude  Float?
+  longitude Float?
+  location  String?
+  status    String   @default("OPEN") // OPEN, RESOLVED, DISMISSED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

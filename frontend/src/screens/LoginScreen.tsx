@@ -6,6 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { signInWithGoogle } from '../services/authService';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
 
@@ -64,6 +65,13 @@ export default function LoginScreen({ navigation }: Props) {
     const handleBouncerRegistration = async () => {
         setLoading(true);
         try {
+            // Force account selection by signing out first
+            try {
+                await GoogleSignin.signOut();
+            } catch (e) {
+                // Ignore if not signed in
+            }
+
             const user = await signInWithGoogle();
 
             if (user) {
@@ -112,6 +120,13 @@ export default function LoginScreen({ navigation }: Props) {
     const handleClientGoogleLogin = async () => {
         setLoading(true);
         try {
+            // Force account selection by signing out first
+            try {
+                await GoogleSignin.signOut();
+            } catch (e) {
+                // Ignore if not signed in
+            }
+
             const user = await signInWithGoogle();
             if (user) {
                 // Send user details to backend to store in MongoDB

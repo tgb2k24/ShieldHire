@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { User } from '../types';
 import { setAuthToken } from '../services/api';
+import { initGoogleSignIn } from '../services/authService';
 
 type AuthContextType = {
     user: User | null;
@@ -24,6 +25,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false); // Set to false for now as we don't have async storage yet
+
+    useEffect(() => {
+        initGoogleSignIn();
+    }, []);
 
     const login = (newToken: string, newUser: User) => {
         setToken(newToken);

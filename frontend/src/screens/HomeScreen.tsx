@@ -11,7 +11,9 @@ import {
     Dimensions,
     SafeAreaView,
     Platform,
-    StatusBar
+    StatusBar,
+    Alert,
+    Linking
 } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -20,6 +22,8 @@ import { MainTabParamList, HomeStackParamList, Trainer } from '../types';
 import api from '../services/api';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Geolocation from 'react-native-geolocation-service';
+import { PermissionsAndroid } from 'react-native';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
     BottomTabNavigationProp<MainTabParamList, 'HomeStack'>,
@@ -38,6 +42,54 @@ export default function HomeScreen({ navigation }: Props) {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
+    const [locationName, setLocationName] = useState('Mumbai, India');
+
+    useEffect(() => {
+        getCurrentLocation();
+    }, []);
+
+    const getCurrentLocation = () => {
+        if (Platform.OS === 'android') {
+            PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION).then(granted => {
+                if (granted) {
+                    setLocationName('Locating...');
+                    Geolocation.getCurrentPosition(
+                        async (position) => {
+                            const { latitude, longitude } = position.coords;
+
+                            try {
+                                // Basic reverse geocoding using OpenStreetMap Nominatim (Free, no key required for low usage)
+                                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`, {
+                                    headers: {
+                                        'User-Agent': 'ShieldHireApp/1.0'
+                                    }
+                                });
+                                const data = await response.json();
+                                if (data && data.address) {
+                                    const city = data.address.city || data.address.town || data.address.village || data.address.county || 'Unknown Location';
+                                    const country = data.address.country || '';
+                                    setLocationName(`${city}, ${country}`);
+                                } else {
+                                    setLocationName(`Lat: ${latitude.toFixed(2)}, Long: ${longitude.toFixed(2)}`);
+                                }
+                            } catch (err) {
+                                console.log('Reverse geocoding error:', err);
+                                setLocationName(`Lat: ${latitude.toFixed(2)}, Long: ${longitude.toFixed(2)}`);
+                            }
+                        },
+                        (error) => {
+                            console.log(error.code, error.message);
+                            setLocationName('Location Unavailable');
+                        },
+                        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+                    );
+                } else {
+                    // Optionally request permission here or rely on default
+                    // setLocationName('Permission Denied');
+                }
+            });
+        }
+    };
 
     // Hide default header
     useLayoutEffect(() => {
@@ -47,90 +99,38 @@ export default function HomeScreen({ navigation }: Props) {
     }, [navigation]);
 
     // Mock Data for Security Personnel
-    const MOCK_SECURITY: Trainer[] = [
-        {
-            id: '1',
-            userId: 'u1',
-            user: { id: 'u1', name: 'John "The Rock" D.', email: 'john@security.com' },
-            specialization: 'Bouncer',
-            experience: 8,
-            pricePerSession: 2000,
-            rating: 5.0,
-            isAvailable: true,
-        },
-        {
-            id: '2',
-            userId: 'u2',
-            user: { id: 'u2', name: 'Sarah "Viper" K.', email: 'sarah@security.com' },
-            specialization: 'Gunman',
-            experience: 6,
-            pricePerSession: 3500,
-            rating: 4.9,
-            isAvailable: true,
-        },
-        {
-            id: '3',
-            userId: 'u3',
-            user: { id: 'u3', name: 'Mike Tyson Jr.', email: 'mike@security.com' },
-            specialization: 'Bouncer',
-            experience: 10,
-            pricePerSession: 2500,
-            rating: 4.9,
-            isAvailable: false,
-        },
-        {
-            id: '4',
-            userId: 'u4',
-            user: { id: 'u4', name: 'Agent Smith', email: 'agent@security.com' },
-            specialization: 'VIP Protection',
-            experience: 12,
-            pricePerSession: 5000,
-            rating: 5.0,
-            isAvailable: false,
-        },
-        {
-            id: '5',
-            userId: 'u5',
-            user: { id: 'u5', name: 'Bob "Shield" W.', email: 'bob@security.com' },
-            specialization: 'Event Security',
-            experience: 7,
-            pricePerSession: 1500,
-            rating: 4.7,
-            isAvailable: false,
-        },
-        {
-            id: '6',
-            userId: 'u6',
-            user: { id: 'u6', name: 'Jane Doe', email: 'jane@security.com' },
-            specialization: 'Gunman',
-            experience: 5,
-            pricePerSession: 3000,
-            rating: 4.6,
-            isAvailable: true,
-        },
-    ];
+
 
     const fetchSecurityPersonnel = async () => {
         setLoading(true);
         try {
-            // Attempt to fetch from API - keep existing structure but usage is different
-            try {
-                const response = await api.get<Trainer[]>('/trainers', {
-                    params: { search }
-                });
+            const response = await api.get<any[]>('/api/bouncers', {
+                params: { search }
+            });
 
-                if (response.data && response.data.length > 0) {
-                    setTrainers(response.data);
-                } else {
-                    setTrainers(MOCK_SECURITY);
-                }
-            } catch (err) {
-                console.warn('API connection failed, utilizing mock data', err);
-                setTrainers(MOCK_SECURITY);
+            if (response.data && response.data.length > 0) {
+                const mappedTrainers: Trainer[] = response.data.map((bouncer: any) => ({
+                    id: bouncer.id,
+                    userId: bouncer.userId,
+                    user: {
+                        id: bouncer.userId,
+                        name: bouncer.user?.name || bouncer.name, // Fallback to bouncer name if user name is missing
+                        email: bouncer.user?.email || '',
+                    },
+                    specialization: bouncer.isGunman ? 'Gunman' : 'Bouncer',
+                    experience: bouncer.experience || 0,
+                    pricePerSession: bouncer.isGunman ? 3500 : 2000,
+                    rating: bouncer.rating || 5.0,
+                    isAvailable: bouncer.isAvailable,
+                    profilePhoto: bouncer.profilePhoto || bouncer.user?.profilePhoto
+                }));
+                setTrainers(mappedTrainers);
+            } else {
+                setTrainers([]);
             }
         } catch (error) {
-            console.error(error);
-            setTrainers(MOCK_SECURITY);
+            console.error('Error fetching security personnel:', error);
+            setTrainers([]);
         } finally {
             setLoading(false);
         }
@@ -176,8 +176,8 @@ export default function HomeScreen({ navigation }: Props) {
                         <MaterialCommunityIcons name="shield-account" size={26} color="#FFD700" />
                     </View>
                     <View>
-                        <Text style={styles.appName}>SECURE<Text style={{ color: '#FFD700' }}>GUARD</Text></Text>
-                        <Text style={styles.locationText}>Mumbai, India</Text>
+                        <Text style={styles.appName}>SHIELD<Text style={{ color: '#FFD700' }}>HIRE</Text></Text>
+                        <Text style={styles.locationText}>{locationName}</Text>
                     </View>
                 </View>
                 <TouchableOpacity style={styles.notifBtn}>
@@ -235,15 +235,15 @@ export default function HomeScreen({ navigation }: Props) {
         return (
             <TouchableOpacity
                 style={styles.card}
-                onPress={() => navigation.navigate('TrainerDetail', { trainerId: item.id })}
+                onPress={() => navigation.navigate('BouncerDetail', { bouncerId: item.id })}
                 activeOpacity={0.8}
             >
                 {/* Image Section */}
                 <View style={styles.imageContainer}>
                     <Image
                         source={{
-                            uri: (item as any).profilePhoto
-                                ? (item as any).profilePhoto
+                            uri: item.profilePhoto
+                                ? item.profilePhoto
                                 : `https://i.pravatar.cc/300?u=${item.id}`
                         }}
                         style={styles.image}
@@ -289,6 +289,100 @@ export default function HomeScreen({ navigation }: Props) {
         );
     };
 
+    const requestLocationPermission = async () => {
+        if (Platform.OS === 'ios') {
+            const auth = await Geolocation.requestAuthorization('whenInUse');
+            return auth === 'granted';
+        }
+
+        if (Platform.OS === 'android') {
+            try {
+                const granted = await PermissionsAndroid.request(
+                    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+                    {
+                        title: "Location Permission Required",
+                        message: "ShieldHire needs access to your location to send accurate SOS alerts to the control room.",
+                        buttonNeutral: "Ask Me Later",
+                        buttonNegative: "Cancel",
+                        buttonPositive: "OK"
+                    }
+                );
+
+                if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+                    return true;
+                } else if (granted === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+                    Alert.alert(
+                        'Permission Required',
+                        'Location permission is required for SOS. Please enable it in app settings.',
+                        [
+                            { text: 'Cancel', style: 'cancel' },
+                            { text: 'Open Settings', onPress: () => Linking.openSettings() }
+                        ]
+                    );
+                    return false;
+                } else {
+                    return false;
+                }
+            } catch (err) {
+                console.warn(err);
+                return false;
+            }
+        }
+        return false;
+    };
+
+    const [sosLoading, setSosLoading] = useState(false);
+
+    const sendSOS = async () => {
+        const hasPermission = await requestLocationPermission();
+        if (!hasPermission) {
+            Alert.alert('Permission Denied', 'Location permission is required for SOS.');
+            return;
+        }
+
+        setSosLoading(true);
+
+        Geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    await api.post('/api/alerts', {
+                        location: `Lat: ${latitude.toFixed(6)}, Long: ${longitude.toFixed(6)}`,
+                        latitude,
+                        longitude
+                    });
+                    Alert.alert('Alert Sent', 'Admin and nearby Bouncers have been notified of your emergency.');
+                } catch (error) {
+                    console.error('Failed to send SOS:', error);
+                    Alert.alert('Error', 'Failed to send SOS alert');
+                } finally {
+                    setSosLoading(false);
+                }
+            },
+            (error) => {
+                console.log(error.code, error.message);
+                Alert.alert('Error', 'Failed to get location: ' + error.message);
+                setSosLoading(false);
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+    };
+
+    const handleSOS = async () => {
+        Alert.alert(
+            'SOS Alert',
+            'Are you sure you want to send an emergency alert?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'SEND ALERT',
+                    style: 'destructive',
+                    onPress: sendSOS
+                }
+            ]
+        );
+    };
+
     return (
         <SafeAreaView style={styles.safeArea}>
             <View style={styles.mainContainer}>
@@ -310,6 +404,22 @@ export default function HomeScreen({ navigation }: Props) {
                         showsVerticalScrollIndicator={false}
                     />
                 )}
+
+                {/* SOS Button */}
+                <TouchableOpacity
+                    style={[styles.sosButton, sosLoading && styles.sosLoading]}
+                    onPress={handleSOS}
+                    disabled={sosLoading}
+                >
+                    {sosLoading ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <>
+                            <MaterialCommunityIcons name="alert-octagon" size={30} color="#fff" />
+                            <Text style={styles.sosText}>SOS</Text>
+                        </>
+                    )}
+                </TouchableOpacity>
             </View>
         </SafeAreaView>
     );
@@ -319,7 +429,6 @@ const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
         backgroundColor: '#0F0F0F',
-        paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
     },
     mainContainer: {
         flex: 1,
@@ -555,5 +664,31 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFD700',
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    sosButton: {
+        position: 'absolute',
+        bottom: 30,
+        right: 30,
+        width: 70,
+        height: 70,
+        borderRadius: 35,
+        backgroundColor: '#ff0000',
+        justifyContent: 'center',
+        alignItems: 'center',
+        elevation: 10,
+        shadowColor: '#ff0000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.5,
+        shadowRadius: 5,
+        borderWidth: 3,
+        borderColor: '#fff',
+    },
+    sosLoading: {
+        opacity: 0.7,
+    },
+    sosText: {
+        color: '#fff',
+        fontWeight: 'bold',
+        fontSize: 10,
     },
 });

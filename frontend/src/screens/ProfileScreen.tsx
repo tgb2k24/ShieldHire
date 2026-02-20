@@ -97,14 +97,20 @@ export default function ProfileScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>
-                    {user?.role === 'BOUNCER' || user?.role === 'GUNMAN' ? 'Security Profile' : 'Client Profile'}
-                </Text>
+        <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+            <View style={{ backgroundColor: '#1E1E1E' }}>
+                <View style={styles.header}>
+                    <Text style={styles.headerTitle}>
+                        {user?.role === 'BOUNCER' || user?.role === 'GUNMAN' ? 'Security Profile' : 'Client Profile'}
+                    </Text>
+                </View>
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                style={{ flex: 1, backgroundColor: '#0F0F0F' }}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
 
                 {/* Profile Card */}
                 <View style={[styles.card, styles.profileCard]}>
@@ -256,10 +262,10 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0F0F0F',
+        backgroundColor: '#1E1E1E', // Match header color for top safe area
     },
     header: {
-        height: 60,
+        height: 50,
         justifyContent: 'center',
         alignItems: 'center',
         backgroundColor: '#1E1E1E',

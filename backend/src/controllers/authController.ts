@@ -59,14 +59,7 @@ export const login = async (req: Request, res: Response) => {
         const user = await prisma.user.findUnique({
             where: { email },
             include: {
-                bouncerProfile: {
-                    select: {
-                        id: true,
-                        verificationStatus: true,
-                        rejectionReason: true,
-                        isAvailable: true
-                    }
-                }
+                bouncerProfile: true // Return full bouncer profile
             }
         });
 
@@ -232,14 +225,7 @@ export const googleAuth = async (req: Request, res: Response) => {
         let user = await prisma.user.findUnique({
             where: { email },
             include: {
-                bouncerProfile: {
-                    select: {
-                        id: true,
-                        verificationStatus: true,
-                        rejectionReason: true,
-                        isAvailable: true
-                    }
-                }
+                bouncerProfile: true // Return full bouncer profile
             }
         });
 
@@ -257,14 +243,7 @@ export const googleAuth = async (req: Request, res: Response) => {
                     role: 'USER',
                 },
                 include: {
-                    bouncerProfile: {
-                        select: {
-                            id: true,
-                            verificationStatus: true,
-                            rejectionReason: true,
-                            isAvailable: true
-                        }
-                    }
+                    bouncerProfile: true // Return full bouncer profile
                 }
             });
         }

@@ -2,11 +2,12 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
 
 // Initialize Google Sign-In with Web Client ID
-GoogleSignin.configure({
-    webClientId: '475575826072-boqj4svjnan55e3ba887qd0nsmj3ivtu.apps.googleusercontent.com',
-    scopes: ['email', 'profile'],
-});
-
+export const initGoogleSignIn = () => {
+    GoogleSignin.configure({
+        webClientId: '475575826072-boqj4svjnan55e3ba887qd0nsmj3ivtu.apps.googleusercontent.com',
+        scopes: ['email', 'profile'],
+    });
+};
 // Function to handle Google Sign-In
 export const signInWithGoogle = async () => {
     try {
